@@ -1,0 +1,942 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>อวท. วิทยาลัยการอาชีพบ้านโป่ง | ระบบจัดการเอกสารและแบบฟอร์ม</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+/* (CSS เดิมทั้งหมด保持不变) */
+*{margin:0;padding:0;box-sizing:border-box;font-family:'Noto Sans Thai',sans-serif}
+:root{--primary:#b91c1c;--primary-light:#dc2626;--primary-dark:#7f1d1d;--primary-50:#fef2f2;--primary-100:#fee2e2;--primary-200:#fecaca;--primary-bg:linear-gradient(135deg,#fef2f2 0%,#ffffff 50%,#fef2f2 100%)}
+body{background:var(--primary-bg);min-height:100vh;color:#1f2937}
+::-webkit-scrollbar{width:6px}::-webkit-scrollbar-track{background:transparent}::-webkit-scrollbar-thumb{background:#e5a0a0;border-radius:3px}::-webkit-scrollbar-thumb:hover{background:var(--primary)}
+@keyframes slideUp{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+@keyframes fadeIn{from{opacity:0;transform:scale(.96)}to{opacity:1;transform:scale(1)}}
+@keyframes pulseDot{0%,80%,100%{transform:scale(0);opacity:.5}40%{transform:scale(1);opacity:1}}
+.animate-slide{animation:slideUp .3s ease-out}.animate-fade{animation:fadeIn .25s ease-out}
+.dot{width:7px;height:7px;border-radius:50%;background:var(--primary);opacity:.5;animation:pulseDot 1.4s infinite ease-in-out both;display:inline-block}
+.dot:nth-child(1){animation-delay:-.32s}.dot:nth-child(2){animation-delay:-.16s}.dot:nth-child(3){animation-delay:0s}
+.app{display:flex;flex-direction:column;min-height:100vh}
+header{background:linear-gradient(135deg,#510606, #6d1111, #410303);color:#fff;padding:12px 16px;position:relative;overflow:hidden}
+header::before{content:'';position:absolute;top:-50%;left:20%;width:300px;height:300px;background:rgba(255,255,255,.08);border-radius:50%;filter:blur(60px)}
+.header-inner{max-width:1200px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;position:relative;z-index:1}
+.header-left{display:flex;align-items:center;gap:12px}
+.logo{width:55px;height:55px;border-radius:50%;overflow:hidden;flex-shrink:0;box-shadow:0 2px 8px rgba(0,0,0,.2)}
+.logo img{width:100%;height:100%;object-fit:cover}
+.header-title h1{font-size:1.5rem;font-weight:700;line-height:1.3}.header-title p{font-size:11px;opacity:.8}
+.header-badges{display:flex;gap:8px}
+.badge{background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.2);border-radius:20px;padding:5px 12px;font-size:11px;font-weight:500;backdrop-filter:blur(8px);display:flex;align-items:center;gap:5px}
+.tabs{background:#fff;border-bottom:1px solid var(--primary-100);position:sticky;top:0;z-index:20;box-shadow:0 1px 3px rgba(0,0,0,.04)}
+.tabs-inner{max-width:1200px;margin:0 auto;display:flex;gap:2px;padding:0 16px;overflow-x:auto}
+.tab-btn{padding:12px 18px;font-size:13px;font-weight:500;border:none;background:none;cursor:pointer;border-bottom:2px solid transparent;color:#6b7280;display:flex;align-items:center;gap:7px;white-space:nowrap;transition:all .2s}
+.tab-btn:hover{color:#374151;border-bottom-color:#d1d5db}.tab-btn.active{color:var(--primary);border-bottom-color:var(--primary)}
+.content{flex:1;max-width:1200px;margin:0 auto;width:100%;padding:16px}
+.chat-layout{display:flex;gap:16px;height:calc(100vh - 180px)}
+.sidebar{width:260px;background:#fff;border-radius:16px;border:1px solid var(--primary-100);overflow-y:auto;flex-shrink:0}
+.sidebar-header{padding:14px 16px;border-bottom:1px solid var(--primary-50);font-weight:700;font-size:14px;color:#374151;display:flex;align-items:center;gap:8px;position:sticky;top:0;background:#fff;z-index:1;border-radius:16px 16px 0 0}
+.sidebar-item{display:flex;align-items:center;gap:10px;padding:10px 14px;cursor:pointer;transition:all .15s;border-radius:10px;margin:3px 8px}
+.sidebar-item:hover{background:var(--primary-50)}.sidebar-item .icon{font-size:18px}.sidebar-item .label{font-size:13px;font-weight:500;color:#374151;flex:1}.sidebar-item .count{font-size:10px;color:#9ca3af}
+.sidebar-tip{margin:10px;background:linear-gradient(135deg,var(--primary-50),var(--primary-100));border-radius:12px;padding:12px;border:1px solid var(--primary-200)}
+.sidebar-tip p{font-size:11px;color:#6b7280;line-height:1.5}.sidebar-tip .tip-title{font-size:11px;font-weight:600;color:#374151;margin-bottom:4px}
+.chat-main{flex:1;display:flex;flex-direction:column;background:#fff;border-radius:16px;border:1px solid var(--primary-100);overflow:hidden}
+.chat-messages{flex:1;overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:14px}
+.msg{display:flex;gap:10px;max-width:88%}.msg.user{flex-direction:row-reverse;margin-left:auto}
+.msg-avatar{width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:14px;color:#fff;box-shadow:0 2px 6px rgba(0,0,0,.15)}
+.msg-avatar.bot{background:linear-gradient(135deg,var(--primary),var(--primary-light))}.msg-avatar.usr{background:linear-gradient(135deg,#4b5563,#1f2937)}
+.msg-bubble{border-radius:16px;padding:12px 16px;font-size:13px;line-height:1.7;box-shadow:0 1px 3px rgba(0,0,0,.06)}
+.msg-bubble.bot{background:var(--primary-50);border:1px solid var(--primary-100);border-top-left-radius:4px}
+.msg-bubble.usr{background:#f3f4f6;border:1px solid #e5e7eb;border-top-right-radius:4px}
+.msg-time{font-size:9px;color:#9ca3af;margin-top:4px;padding:0 4px}
+.msg-docs{margin-top:8px;display:flex;flex-direction:column;gap:8px}
+.doc-card{background:#fff;border:1px solid var(--primary-100);border-radius:12px;padding:12px;transition:all .2s}
+.doc-card:hover{box-shadow:0 3px 12px rgba(0,0,0,.08);border-color:var(--primary-200)}
+.doc-card-top{display:flex;align-items:center;gap:6px;margin-bottom:4px}.doc-card-top .cat-icon{font-size:13px}.doc-card-top .subcat{font-size:9px;color:#9ca3af;text-transform:uppercase;letter-spacing:.5px;font-weight:500}
+.doc-card h4{font-size:13px;font-weight:600;color:#1f2937;line-height:1.4;margin-bottom:4px}.doc-card p{font-size:11px;color:#6b7280;line-height:1.4}
+.doc-card .form-num{display:inline-block;margin-top:5px;font-size:9px;font-weight:700;background:var(--primary-50);color:var(--primary);padding:2px 8px;border-radius:10px}
+.doc-card .dl-btn{margin-top:8px;display:inline-flex;align-items:center;gap:5px;background:var(--primary-50);color:var(--primary);border:none;padding:6px 14px;border-radius:8px;font-size:11px;font-weight:600;cursor:pointer;transition:all .2s}
+.doc-card .dl-btn:hover{background:var(--primary);color:#fff}
+.doc-card .dl-btn.done{background:#22c55e;color:#fff}
+.quick-actions{padding:6px 16px 10px;display:flex;flex-wrap:wrap;gap:6px}
+.quick-btn{font-size:11px;background:linear-gradient(135deg,var(--primary-50),var(--primary-100));color:var(--primary);border:1px solid var(--primary-200);padding:7px 14px;border-radius:20px;cursor:pointer;font-weight:500;transition:all .2s}
+.quick-btn:hover{background:var(--primary);color:#fff;border-color:var(--primary);box-shadow:0 2px 8px rgba(185,28,28,.25)}
+.chat-input{border-top:1px solid var(--primary-50);padding:12px;background:var(--primary-50);display:flex;gap:8px;align-items:center}
+.chat-input input{flex:1;border:1px solid var(--primary-200);border-radius:12px;padding:10px 16px;font-size:13px;outline:none;transition:all .2s;background:#fff}
+.chat-input input:focus{border-color:var(--primary);box-shadow:0 0 0 3px rgba(185,28,28,.1)}
+.chat-input input::placeholder{color:#9ca3af}
+.send-btn{background:linear-gradient(135deg,var(--primary),var(--primary-light));color:#fff;border:none;width:42px;height:42px;border-radius:12px;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all .2s;flex-shrink:0}
+.send-btn:hover{box-shadow:0 3px 12px rgba(185,28,28,.35);transform:scale(1.05)}.send-btn:active{transform:scale(.95)}.send-btn:disabled{opacity:.5;cursor:not-allowed;transform:none}
+.chat-hint{text-align:center;font-size:9px;color:#9ca3af;margin-top:6px;padding:0 12px}
+.search-bar{max-width:600px;margin:0 auto 20px;position:relative}
+.search-bar input{width:100%;border:1px solid var(--primary-200);border-radius:16px;padding:12px 16px 12px 42px;font-size:13px;outline:none;background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.04);transition:all .2s}
+.search-bar input:focus{border-color:var(--primary);box-shadow:0 0 0 3px rgba(185,28,28,.1)}
+.search-bar svg{position:absolute;left:14px;top:50%;transform:translateY(-50%);color:#9ca3af}
+.cat-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:10px;margin-bottom:20px}
+.cat-card{display:flex;flex-direction:column;align-items:center;gap:6px;padding:14px 8px;border-radius:14px;border:1px solid var(--primary-100);background:#fff;cursor:pointer;transition:all .2s;text-align:center}
+.cat-card:hover{border-color:var(--primary-200);background:var(--primary-50);box-shadow:0 2px 8px rgba(0,0,0,.05)}
+.cat-card.active{background:var(--primary);color:#fff;border-color:var(--primary);box-shadow:0 3px 12px rgba(185,28,28,.25)}
+.cat-card .c-icon{font-size:24px}.cat-card .c-name{font-size:11px;font-weight:600;line-height:1.3}.cat-card .c-count{font-size:9px;opacity:.6}
+.doc-list{background:#fff;border-radius:16px;border:1px solid var(--primary-100);overflow:hidden}
+.doc-list-header{padding:12px 16px;border-bottom:1px solid var(--primary-50);background:var(--primary-50);display:flex;align-items:center;justify-content:space-between}
+.doc-list-header h3{font-size:13px;font-weight:600;color:#374151;display:flex;align-items:center;gap:8px}
+.doc-list-header h3 span{font-size:11px;font-weight:400;color:#9ca3af}
+.doc-row{display:flex;align-items:center;gap:12px;padding:12px 16px;border-bottom:1px solid #fef2f2;transition:all .15s;cursor:default}
+.doc-row:last-child{border-bottom:none}.doc-row:hover{background:var(--primary-50)}
+.doc-row .row-icon{width:40px;height:40px;background:var(--primary-50);border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0}
+.doc-row .row-info{flex:1;min-width:0}.doc-row .row-info h4{font-size:13px;font-weight:500;color:#1f2937;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.doc-row .row-info .row-meta{display:flex;align-items:center;gap:8px;margin-top:3px}
+.doc-row .row-info .row-meta span{font-size:10px;color:#9ca3af}
+.doc-row .row-info .row-meta .form-tag{font-weight:700;background:var(--primary-50);color:var(--primary);padding:1px 6px;border-radius:4px}
+.row-dl-btn{display:flex;align-items:center;gap:5px;background:var(--primary-50);color:var(--primary);border:none;padding:7px 14px;border-radius:10px;font-size:11px;font-weight:600;cursor:pointer;transition:all .2s;flex-shrink:0}
+.row-dl-btn:hover{background:var(--primary);color:#fff;box-shadow:0 2px 8px rgba(185,28,28,.25)}
+.row-dl-btn.done{background:#22c55e;color:#fff}
+.empty-state{padding:50px 20px;text-align:center;color:#9ca3af}.empty-state svg{margin:0 auto 12px;opacity:.3}.empty-state p{font-size:13px}.empty-state small{font-size:11px}
+.manage-header{background:linear-gradient(135deg,var(--primary-dark),var(--primary),var(--primary-light));border-radius:16px;padding:24px;color:#fff;margin-bottom:20px;position:relative;overflow:hidden}
+.manage-header::before{content:'';position:absolute;top:-40%;right:-5%;width:200px;height:200px;background:rgba(255,255,255,.08);border-radius:50%;filter:blur(50px)}
+.manage-header .mh-inner{position:relative;z-index:1;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px}
+.manage-header h2{font-size:18px;font-weight:700;display:flex;align-items:center;gap:8px}.manage-header p{font-size:12px;opacity:.8;margin-top:4px}
+.add-btn{background:#fff;color:var(--primary);border:none;padding:10px 20px;border-radius:12px;font-size:13px;font-weight:700;cursor:pointer;display:flex;align-items:center;gap:6px;transition:all .2s;box-shadow:0 2px 8px rgba(0,0,0,.1)}
+.add-btn:hover{background:var(--primary-50);box-shadow:0 4px 16px rgba(0,0,0,.15);transform:translateY(-1px)}.add-btn:active{transform:scale(.97)}
+.manage-filters{display:flex;gap:10px;margin-bottom:16px;flex-wrap:wrap}
+.manage-filters input,.manage-filters select{border:1px solid var(--primary-200);border-radius:12px;padding:10px 14px;font-size:13px;outline:none;background:#fff;transition:all .2s;flex:1;min-width:180px}
+.manage-filters input:focus,.manage-filters select:focus{border-color:var(--primary);box-shadow:0 0 0 3px rgba(185,28,28,.1)}
+.stats-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px;margin-bottom:20px}
+.stat-card{background:#fff;border:1px solid var(--primary-100);border-radius:14px;padding:14px;text-align:center;cursor:pointer;transition:all .2s}
+.stat-card:hover{box-shadow:0 2px 8px rgba(0,0,0,.06);border-color:var(--primary-200)}
+.stat-card.active{border-color:var(--primary);background:var(--primary-50);box-shadow:0 0 0 2px rgba(185,28,28,.1)}
+.stat-card .s-icon{font-size:22px}.stat-card .s-num{font-size:20px;font-weight:700;color:#1f2937;margin-top:4px}.stat-card .s-label{font-size:10px;color:#6b7280;margin-top:2px;line-height:1.3}
+.manage-row{display:flex;align-items:center;gap:12px;padding:12px 16px;border-bottom:1px solid #fef2f2;transition:all .15s}
+.manage-row:last-child{border-bottom:none}.manage-row:hover{background:var(--primary-50)}
+.manage-row .row-icon{width:40px;height:40px;background:var(--primary-50);border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0}
+.manage-row .row-info{flex:1;min-width:0}.manage-row .row-info h4{font-size:13px;font-weight:500;color:#1f2937;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.manage-row .row-info .row-meta{display:flex;align-items:center;gap:6px;margin-top:3px;flex-wrap:wrap}
+.manage-row .row-info .row-meta .cat-tag{font-size:9px;color:#fff;background:var(--primary);padding:2px 8px;border-radius:4px;font-weight:500}
+.manage-row .row-info .row-meta span{font-size:10px;color:#9ca3af}
+.manage-row .row-info .row-meta .form-tag{font-weight:700;background:var(--primary-50);color:var(--primary);padding:1px 6px;border-radius:4px;font-size:9px}
+.manage-row .row-info .row-meta .has-file{font-size:9px;background:#f0fdf4;color:#16a34a;padding:2px 8px;border-radius:4px;font-weight:600}
+.row-actions{display:flex;gap:4px;flex-shrink:0}
+.act-btn{width:34px;height:34px;border:none;border-radius:10px;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all .15s;background:transparent;color:#9ca3af}
+.act-btn:hover{transform:scale(1.1)}.act-btn.dl:hover{background:#f0fdf4;color:#16a34a}.act-btn.edit:hover{background:#eff6ff;color:#2563eb}.act-btn.del:hover{background:#fef2f2;color:#dc2626}
+.info-box{background:linear-gradient(135deg,var(--primary-50),var(--primary-100));border-radius:16px;padding:20px;border:1px solid var(--primary-200);margin-top:20px}
+.info-box h4{font-size:13px;font-weight:700;color:#374151;margin-bottom:12px;display:flex;align-items:center;gap:8px}
+.info-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px}
+.info-item{display:flex;gap:10px}.info-item .ii-icon{width:32px;height:32px;border-radius:8px;display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:14px}
+.info-item .ii-icon.add{background:var(--primary-50);color:var(--primary)}.info-item .ii-icon.edit-i{background:#eff6ff;color:#2563eb}.info-item .ii-icon.del-i{background:#fef2f2;color:#dc2626}
+.info-item p{font-size:11px;font-weight:600;color:#374151}.info-item small{font-size:10px;color:#6b7280;line-height:1.4;display:block;margin-top:2px}
+.modal-overlay{position:fixed;inset:0;z-index:50;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(0,0,0,.5);backdrop-filter:blur(4px)}
+.modal{background:#fff;border-radius:20px;width:100%;max-width:600px;max-height:90vh;overflow-y:auto;box-shadow:0 20px 60px rgba(0,0,0,.2)}
+.modal-header{position:sticky;top:0;z-index:1;background:linear-gradient(135deg,var(--primary-dark),var(--primary),var(--primary-light));color:#fff;padding:16px 24px;border-radius:20px 20px 0 0;display:flex;align-items:center;justify-content:space-between}
+.modal-header .mh-left{display:flex;align-items:center;gap:12px}
+.modal-header .mh-icon{width:40px;height:40px;background:rgba(255,255,255,.2);border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:18px}
+.modal-header h2{font-size:16px;font-weight:700}.modal-header small{font-size:10px;opacity:.7;display:block;margin-top:2px}
+.modal-close{background:none;border:none;color:#fff;cursor:pointer;padding:8px;border-radius:8px;transition:all .15s;font-size:18px}.modal-close:hover{background:rgba(255,255,255,.2)}
+.modal-body{padding:24px}
+.form-group{margin-bottom:18px}
+.form-group label{display:block;font-size:13px;font-weight:600;color:#374151;margin-bottom:6px}
+.form-group label .req{color:#dc2626}
+.form-group input,.form-group select,.form-group textarea{width:100%;border:1px solid var(--primary-200);border-radius:12px;padding:10px 14px;font-size:13px;outline:none;transition:all .2s;font-family:inherit}
+.form-group input:focus,.form-group select:focus,.form-group textarea:focus{border-color:var(--primary);box-shadow:0 0 0 3px rgba(185,28,28,.1)}
+.form-group input::placeholder,.form-group textarea::placeholder{color:#9ca3af}
+.form-group textarea{resize:none;min-height:80px}
+.form-group .hint{font-size:10px;color:#9ca3af;margin-top:4px}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.upload-area{border:2px dashed var(--primary-200);border-radius:14px;padding:24px;text-align:center;cursor:pointer;transition:all .2s;position:relative;background:var(--primary-50)}
+.upload-area:hover{border-color:var(--primary);background:var(--primary-100)}
+.upload-area input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
+.upload-area .up-icon{font-size:28px;opacity:.4;margin-bottom:6px}.upload-area p{font-size:12px;color:#6b7280}.upload-area small{font-size:10px;color:#9ca3af}
+.upload-area.attached{border-color:#86efac;background:#f0fdf4;border-style:solid}
+.upload-area.attached .up-icon{color:#16a34a;opacity:1}
+.upload-text-content{pointer-events:none}
+.form-actions{display:flex;gap:10px;margin-top:20px}
+.form-actions .submit-btn{flex:1;background:linear-gradient(135deg,var(--primary),var(--primary-light));color:#fff;border:none;padding:12px;border-radius:12px;font-size:13px;font-weight:600;cursor:pointer;transition:all .2s;display:flex;align-items:center;justify-content:center;gap:6px}
+.form-actions .submit-btn:hover{box-shadow:0 4px 16px rgba(185,28,28,.3);transform:translateY(-1px)}.form-actions .submit-btn:active{transform:scale(.98)}
+.form-actions .cancel-btn{padding:12px 24px;border-radius:12px;border:1px solid var(--primary-200);background:none;color:#6b7280;font-size:13px;font-weight:500;cursor:pointer;transition:all .15s}
+.form-actions .cancel-btn:hover{background:var(--primary-50)}
+.confirm-dialog{background:#fff;border-radius:20px;width:100%;max-width:420px;padding:24px;box-shadow:0 20px 60px rgba(0,0,0,.2)}
+.confirm-dialog .cd-top{display:flex;align-items:center;gap:12px;margin-bottom:16px}
+.confirm-dialog .cd-icon{width:48px;height:48px;background:#fef2f2;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#dc2626;font-size:22px;flex-shrink:0}
+.confirm-dialog h3{font-weight:700;color:#1f2937;font-size:15px}.confirm-dialog p{font-size:12px;color:#6b7280;margin-top:2px}
+.confirm-dialog .cd-actions{display:flex;gap:10px}
+.cd-confirm{flex:1;background:#dc2626;color:#fff;border:none;padding:11px;border-radius:12px;font-size:13px;font-weight:600;cursor:pointer;transition:all .15s}
+.cd-confirm:hover{background:#b91c1c}.cd-cancel{flex:1;border:1px solid #e5e7eb;background:none;color:#6b7280;padding:11px;border-radius:12px;font-size:13px;font-weight:500;cursor:pointer;transition:all .15s}
+.cd-cancel:hover{background:#f9fafb}
+.toast{position:fixed;top:70px;right:16px;z-index:60;padding:12px 20px;border-radius:14px;color:#fff;font-size:13px;font-weight:500;box-shadow:0 8px 30px rgba(0,0,0,.2);display:flex;align-items:center;gap:8px;animation:slideUp .3s ease-out}
+.toast.success{background:#16a34a}.toast.error{background:#dc2626}.toast.info{background:#2563eb}
+.toast .toast-close{background:none;border:none;color:#fff;cursor:pointer;padding:4px;opacity:.7;font-size:14px}.toast .toast-close:hover{opacity:1}
+footer{background:linear-gradient(135deg,var(--primary-dark),var(--primary),var(--primary-dark));color:rgba(255,255,255,.8);text-align:center;padding:14px;font-size:11px;margin-top:16px}
+@media(max-width:768px){
+  .chat-layout{flex-direction:column;height:auto}
+  .sidebar{display:none}
+  .header-badges{display:none}
+  .header-title h1{font-size:14px}
+  .form-row{grid-template-columns:1fr}
+  .cat-grid{grid-template-columns:repeat(3,1fr)}
+  .stats-grid{grid-template-columns:repeat(3,1fr)}
+  .info-grid{grid-template-columns:1fr}
+  .chat-messages{max-height:50vh}
+  .manage-filters{flex-direction:column}
+  .manage-filters input,.manage-filters select{min-width:auto}
+}
+</style>
+</head>
+<body>
+<div id="app" class="app"></div>
+
+<script>
+// ==================== DATA ====================
+const STORAGE_KEY = 'avt_banpong_documents_v3';
+
+const categories = [
+  {id:'regulation',name:'ระเบียบและแนวปฏิบัติ',icon:'📜',desc:'เอกสารประกอบระเบียบและแนวปฏิบัติ สอศ. ว่าด้วย อวท. พ.ศ.2566'},
+  {id:'evaluation',name:'คู่มือประเมิน',icon:'📋',desc:'คู่มือประเมินองค์การนักวิชาชีพฯ และสมาชิกดีเด่น พ.ศ.2566'},
+  {id:'activity',name:'แบบฟอร์มกิจกรรม',icon:'📝',desc:'แบบฟอร์มสำหรับกิจกรรมต่างๆ ของ อวท.'},
+  {id:'report',name:'แบบฟอร์มรายงาน/เอกสาร',icon:'📊',desc:'แบบฟอร์มรายงานผลการดำเนินงานและสรุปผลกิจกรรม/เอกสารต่าง'},
+  {id:'member',name:'แบบฟอร์มสมาชิก',icon:'👥',desc:'แบบฟอร์มเกี่ยวกับสมาชิก อวท. และสมาชิกดีเด่น'},
+  {id:'project',name:'แบบฟอร์มโครงการ',icon:'🎯',desc:'แบบฟอร์มเสนอโครงการและโครงการภายใต้การนิเทศ'},
+];
+
+const defaultDocuments = [
+  {id:'reg-001',name:'ระเบียบ สอศ. ว่าด้วยองค์การนักวิชาชีพในอนาคตแห่งประเทศไทย พ.ศ.2566',shortName:'ระเบียบ อวท. 2566',category:'regulation',subcategory:'ระเบียบหลัก',description:'ระเบียบสำนักงานคณะกรรมการการอาชีวศึกษา ว่าด้วยองค์การนักวิชาชีพในอนาคตแห่งประเทศไทย พ.ศ.2566 ฉบับเต็ม',keywords:['ระเบียบ','สอศ','อวท','2566','กฎระเบียบ','แนวปฏิบัติ']},
+  {id:'reg-002',name:'แนวปฏิบัติ หมวดที่ 1 สมาชิก',shortName:'แนวปฏิบัติ หมวด 1 สมาชิก',category:'regulation',subcategory:'แนวปฏิบัติ',description:'แนวปฏิบัติเกี่ยวกับสมาชิก การสมัครสมาชิก สิทธิและหน้าที่ของสมาชิก อวท.',keywords:['สมาชิก','สมัคร','สิทธิ','หน้าที่','หมวด 1']},
+  {id:'reg-003',name:'แนวปฏิบัติ หมวดที่ 2 การจัดองค์การ',shortName:'แนวปฏิบัติ หมวด 2 การจัดองค์การ',category:'regulation',subcategory:'แนวปฏิบัติ',description:'แนวปฏิบัติเกี่ยวกับการจัดองค์การ โครงสร้างองค์การ คณะกรรมการดำเนินงาน',keywords:['จัดองค์การ','โครงสร้าง','คณะกรรมการ','หมวด 2']},
+  {id:'reg-004',name:'แนวปฏิบัติ หมวดที่ 3 การดำเนินกิจกรรม',shortName:'แนวปฏิบัติ หมวด 3 กิจกรรม',category:'regulation',subcategory:'แนวปฏิบัติ',description:'แนวปฏิบัติเกี่ยวกับการดำเนินกิจกรรมต่างๆ ของ อวท.',keywords:['กิจกรรม','ดำเนินงาน','หมวด 3']},
+  {id:'reg-005',name:'แนวปฏิบัติ หมวดที่ 4 การเงิน',shortName:'แนวปฏิบัติ หมวด 4 การเงิน',category:'regulation',subcategory:'แนวปฏิบัติ',description:'แนวปฏิบัติเกี่ยวกับการเงินของ อวท. งบประมาณ การเก็บค่าบำรุง',keywords:['การเงิน','งบประมาณ','ค่าบำรุง','หมวด 4']},
+  {id:'reg-006',name:'แนวปฏิบัติ หมวดที่ 5 การประกวด/แข่งขัน',shortName:'แนวปฏิบัติ หมวด 5 การประกวด',category:'regulation',subcategory:'แนวปฏิบัติ',description:'แนวปฏิบัติเกี่ยวกับการประกวดและแข่งขันทักษะวิชาชีพ',keywords:['ประกวด','แข่งขัน','ทักษะ','วิชาชีพ','หมวด 5']},
+  {id:'eval-001',name:'คู่มือประเมินองค์การมาตรฐานดีเด่น ระดับสถานศึกษา',shortName:'คู่มือประเมินองค์การ ระดับสถานศึกษา',category:'evaluation',subcategory:'ประเมินองค์การ',description:'คู่มือสำหรับประเมินองค์การมาตรฐานดีเด่น ระดับสถานศึกษา ประกอบด้วยเกณฑ์และตัวชี้วัด',keywords:['ประเมิน','องค์การมาตรฐาน','ดีเด่น','สถานศึกษา']},
+  {id:'eval-002',name:'คู่มือประเมินองค์การมาตรฐานดีเด่น ระดับภาค',shortName:'คู่มือประเมินองค์การ ระดับภาค',category:'evaluation',subcategory:'ประเมินองค์การ',description:'คู่มือสำหรับประเมินองค์การมาตรฐานดีเด่น ระดับภาค',keywords:['ประเมิน','องค์การมาตรฐาน','ดีเด่น','ระดับภาค']},
+  {id:'eval-003',name:'คู่มือประเมินสมาชิกดีเด่นโครงการภายใต้การนิเทศ ระดับสถานศึกษา',shortName:'คู่มือประเมินสมาชิกดีเด่น ระดับสถานศึกษา',category:'evaluation',subcategory:'ประเมินสมาชิกดีเด่น',description:'คู่มือสำหรับประเมินสมาชิกดีเด่นโครงการภายใต้การนิเทศ ระดับสถานศึกษา',keywords:['สมาชิกดีเด่น','นิเทศ','โครงการ','ประเมิน']},
+  {id:'eval-004',name:'คู่มือประเมินสมาชิกดีเด่นโครงการภายใต้การนิเทศ ระดับภาค',shortName:'คู่มือประเมินสมาชิกดีเด่น ระดับภาค',category:'evaluation',subcategory:'ประเมินสมาชิกดีเด่น',description:'คู่มือสำหรับประเมินสมาชิกดีเด่นโครงการภายใต้การนิเทศ ระดับภาค',keywords:['สมาชิกดีเด่น','นิเทศ','ระดับภาค']},
+  {id:'eval-005',name:'แบบประเมินองค์การมาตรฐานดีเด่น (แบบ อวท.1)',shortName:'แบบ อวท.1 ประเมินองค์การ',category:'evaluation',subcategory:'แบบประเมิน',description:'แบบประเมินองค์การมาตรฐานดีเด่น ใช้สำหรับให้คะแนนประเมินตามเกณฑ์',keywords:['อวท.1','แบบประเมิน','องค์การมาตรฐาน'],formNumber:'อวท.1'},
+  {id:'eval-006',name:'แบบประเมินสมาชิกดีเด่นโครงการภายใต้การนิเทศ (แบบ อวท.2)',shortName:'แบบ อวท.2 ประเมินสมาชิกดีเด่น',category:'evaluation',subcategory:'แบบประเมิน',description:'แบบประเมินสมาชิกดีเด่นโครงการภายใต้การนิเทศ',keywords:['อวท.2','แบบประเมิน','สมาชิกดีเด่น'],formNumber:'อวท.2'},
+  {id:'act-001',name:'แบบฟอร์มกิจกรรมหน้าเสาธง (กิจกรรมที่ 1)',shortName:'แบบฟอร์มกิจกรรมหน้าเสาธง',category:'activity',subcategory:'กิจกรรมหลัก',description:'แบบฟอร์มสำหรับบันทึกกิจกรรมหน้าเสาธง การเชิญธงชาติ สวดมนต์ กล่าวคำปฏิญาณ',keywords:['หน้าเสาธง','ธงชาติ','สวดมนต์','ปฏิญาณ','กิจกรรมที่ 1']},
+  {id:'act-002',name:'แบบฟอร์มกิจกรรมประชุมวิชาการ (กิจกรรมที่ 2)',shortName:'แบบฟอร์มกิจกรรมประชุมวิชาการ',category:'activity',subcategory:'กิจกรรมหลัก',description:'แบบฟอร์มสำหรับบันทึกกิจกรรมประชุมวิชาการ การจัดสัมมนา อภิปราย',keywords:['ประชุมวิชาการ','สัมมนา','อภิปราย','กิจกรรมที่ 2']},
+  {id:'act-003',name:'แบบฟอร์มกิจกรรมส่งเสริมการเรียนรู้ (กิจกรรมที่ 3)',shortName:'แบบฟอร์มกิจกรรมส่งเสริมการเรียนรู้',category:'activity',subcategory:'กิจกรรมหลัก',description:'แบบฟอร์มสำหรับบันทึกกิจกรรมส่งเสริมการเรียนรู้ ศึกษาดูงาน',keywords:['ส่งเสริมการเรียนรู้','ศึกษาดูงาน','กิจกรรมที่ 3']},
+  {id:'act-004',name:'แบบฟอร์มกิจกรรมส่งเสริมจริยธรรม (กิจกรรมที่ 4)',shortName:'แบบฟอร์มกิจกรรมส่งเสริมจริยธรรม',category:'activity',subcategory:'กิจกรรมหลัก',description:'แบบฟอร์มสำหรับบันทึกกิจกรรมส่งเสริมจริยธรรม คุณธรรม จิตอาสา',keywords:['จริยธรรม','คุณธรรม','จิตอาสา','กิจกรรมที่ 4']},
+  {id:'act-005',name:'แบบฟอร์มกิจกรรมบริการชุมชน (กิจกรรมที่ 5)',shortName:'แบบฟอร์มกิจกรรมบริการชุมชน',category:'activity',subcategory:'กิจกรรมหลัก',description:'แบบฟอร์มสำหรับบันทึกกิจกรรมบริการชุมชนและบำเพ็ญประโยชน์',keywords:['บริการชุมชน','บำเพ็ญประโยชน์','จิตอาสา','กิจกรรมที่ 5']},
+  {id:'act-006',name:'แบบฟอร์มกิจกรรมนันทนาการ/กีฬา (กิจกรรมที่ 6)',shortName:'แบบฟอร์มกิจกรรมนันทนาการ',category:'activity',subcategory:'กิจกรรมหลัก',description:'แบบฟอร์มสำหรับบันทึกกิจกรรมนันทนาการและกีฬา',keywords:['นันทนาการ','กีฬา','แข่งขัน','กิจกรรมที่ 6']},
+  {id:'rep-001',name:'แบบฟอร์มรายงานการประชุมองค์การ',shortName:'รายงานการประชุม',category:'report',subcategory:'รายงานประชุม',description:'แบบฟอร์มสำหรับบันทึกรายงานการประชุมองค์การ ระเบียบวาระ มติที่ประชุม',keywords:['รายงาน','ประชุม','ระเบียบวาระ','มติ']},
+  {id:'rep-002',name:'แบบฟอร์มรายงานผลการดำเนินงาน อวท.',shortName:'รายงานผลดำเนินงาน',category:'report',subcategory:'รายงานผล',description:'แบบฟอร์มสำหรับรายงานผลการดำเนินงานกิจกรรมต่างๆ ของ อวท.',keywords:['รายงานผล','ดำเนินงาน','ผลงาน']},
+  {id:'rep-003',name:'แบบฟอร์มสรุปผลกิจกรรมประจำปี',shortName:'สรุปผลกิจกรรมประจำปี',category:'report',subcategory:'รายงานผล',description:'แบบฟอร์มสำหรับสรุปผลการจัดกิจกรรมทั้งหมดประจำปีการศึกษา',keywords:['สรุปผล','ประจำปี','ปีการศึกษา']},
+  {id:'rep-004',name:'แบบฟอร์มรายงานการเงินองค์การ',shortName:'รายงานการเงินองค์การ',category:'report',subcategory:'รายงานการเงิน',description:'แบบฟอร์มสำหรับรายงานสถานะการเงินขององค์การ รายรับ-รายจ่าย',keywords:['การเงิน','รายรับ','รายจ่าย','บัญชี']},
+  {id:'rep-005',name:'แบบฟอร์มบันทึกผลการแข่งขันทักษะวิชาชีพ',shortName:'บันทึกผลแข่งขัน',category:'report',subcategory:'รายงานผล',description:'แบบฟอร์มสำหรับบันทึกผลการแข่งขันทักษะวิชาชีพ ระดับต่างๆ',keywords:['แข่งขัน','ทักษะ','วิชาชีพ','ผลการแข่งขัน']},
+  {id:'mem-001',name:'แบบฟอร์มใบสมัครสมาชิก อวท.',shortName:'ใบสมัครสมาชิก',category:'member',subcategory:'สมัครสมาชิก',description:'แบบฟอร์มใบสมัครเข้าเป็นสมาชิกองค์การนักวิชาชีพในอนาคตแห่งประเทศไทย',keywords:['สมัคร','สมาชิก','ใบสมัคร','เข้าร่วม']},
+  {id:'mem-002',name:'แบบฟอร์มทะเบียนสมาชิก อวท.',shortName:'ทะเบียนสมาชิก',category:'member',subcategory:'ทะเบียนสมาชิก',description:'แบบฟอร์มทะเบียนรายชื่อสมาชิก อวท. ประจำปีการศึกษา',keywords:['ทะเบียน','รายชื่อ','สมาชิก']},
+  {id:'mem-003',name:'แบบฟอร์มเสนอชื่อสมาชิกดีเด่น',shortName:'เสนอชื่อสมาชิกดีเด่น',category:'member',subcategory:'สมาชิกดีเด่น',description:'แบบฟอร์มสำหรับเสนอชื่อสมาชิกดีเด่นเพื่อรับการพิจารณาคัดเลือก',keywords:['เสนอชื่อ','สมาชิกดีเด่น','คัดเลือก']},
+  {id:'mem-004',name:'แบบฟอร์มประวัติสมาชิกดีเด่น',shortName:'ประวัติสมาชิกดีเด่น',category:'member',subcategory:'สมาชิกดีเด่น',description:'แบบฟอร์มสำหรับกรอกประวัติและผลงานของสมาชิกดีเด่น',keywords:['ประวัติ','สมาชิกดีเด่น','ผลงาน']},
+  {id:'mem-005',name:'แบบฟอร์มบัตรประจำตัวสมาชิก อวท.',shortName:'บัตรสมาชิก',category:'member',subcategory:'สมัครสมาชิก',description:'แบบฟอร์มสำหรับขอทำบัตรประจำตัวสมาชิก อวท.',keywords:['บัตร','บัตรสมาชิก','บัตรประจำตัว']},
+  {id:'proj-001',name:'แบบฟอร์มเสนอโครงการ อวท.',shortName:'เสนอโครงการ',category:'project',subcategory:'เสนอโครงการ',description:'แบบฟอร์มสำหรับเสนอโครงการกิจกรรมต่างๆ ของ อวท. ต่อวิทยาลัย',keywords:['เสนอโครงการ','โครงการ','ขออนุมัติ']},
+  {id:'proj-002',name:'แบบฟอร์มโครงการภายใต้การนิเทศ',shortName:'โครงการภายใต้การนิเทศ',category:'project',subcategory:'โครงการนิเทศ',description:'แบบฟอร์มสำหรับจัดทำโครงการภายใต้การนิเทศ สำหรับสมาชิกดีเด่น',keywords:['นิเทศ','โครงการ','ภายใต้การนิเทศ']},
+  {id:'proj-003',name:'แบบฟอร์มบันทึกการนิเทศโครงการ',shortName:'บันทึกการนิเทศ',category:'project',subcategory:'โครงการนิเทศ',description:'แบบฟอร์มสำหรับครูที่ปรึกษาบันทึกการนิเทศโครงการ',keywords:['นิเทศ','บันทึก','ครูที่ปรึกษา']},
+  {id:'proj-004',name:'แบบฟอร์มรายงานผลโครงการภายใต้การนิเทศ',shortName:'รายงานผลโครงการนิเทศ',category:'project',subcategory:'โครงการนิเทศ',description:'แบบฟอร์มสำหรับรายงานผลการดำเนินโครงการภายใต้การนิเทศ',keywords:['รายงานผล','โครงการ','นิเทศ']},
+  {id:'proj-005',name:'แบบฟอร์มแผนปฏิบัติงานองค์การ ประจำปี',shortName:'แผนปฏิบัติงานประจำปี',category:'project',subcategory:'แผนงาน',description:'แบบฟอร์มสำหรับจัดทำแผนปฏิบัติงานองค์การ อวท. ประจำปีการศึกษา',keywords:['แผนปฏิบัติงาน','ประจำปี','ปีการศึกษา']},
+  {id:'proj-006',name:'แบบฟอร์มขออนุมัติดำเนินโครงการ',shortName:'ขออนุมัติโครงการ',category:'project',subcategory:'เสนอโครงการ',description:'แบบฟอร์มสำหรับขออนุมัติดำเนินโครงการกิจกรรม อวท.',keywords:['ขออนุมัติ','อนุมัติ','ดำเนินโครงการ']},
+];
+
+// ==================== STORAGE ====================
+function loadDocuments() {
+  try {
+    const saved = localStorage.getItem(STORAGE_KEY);
+    if (saved) {
+      const parsed = JSON.parse(saved);
+      if (Array.isArray(parsed) && parsed.length > 0) {
+        return parsed;
+      }
+    }
+  } catch(e) {
+    console.error('Error loading documents:', e);
+  }
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(defaultDocuments));
+  return [...defaultDocuments];
+}
+
+function saveDocuments(docs) {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(docs));
+  } catch(e) {
+    showToast('⚠️ ไม่สามารถบันทึกได้ ไฟล์แนบอาจมีขนาดใหญ่เกินไป', 'error');
+  }
+}
+
+let documents = loadDocuments();
+let idCounter = 1000;
+
+function addDoc(data) {
+  idCounter++;
+  const newDoc = { ...data, id: 'custom-' + idCounter + '-' + Date.now() };
+  documents.unshift(newDoc);
+  saveDocuments(documents);
+  return newDoc;
+}
+
+function removeDoc(id) {
+  documents = documents.filter(d => d.id !== id);
+  saveDocuments(documents);
+}
+
+function updateDoc(id, data) {
+  documents = documents.map(d => d.id === id ? { ...data, id } : d);
+  saveDocuments(documents);
+}
+
+function getDocsByCat(catId) {
+  return documents.filter(d => d.category === catId);
+}
+
+function searchDocs(query) {
+  if (!query.trim()) return [];
+  const lower = query.toLowerCase();
+  const words = lower.split(/\s+/).filter(w => w.length > 1);
+  return documents.map(doc => {
+    let score = 0;
+    const text = (doc.name + ' ' + doc.description + ' ' + (doc.keywords||[]).join(' ') + ' ' + doc.category + ' ' + doc.subcategory + ' ' + (doc.formNumber || '')).toLowerCase();
+    if (text.includes(lower)) score += 10;
+    for (const w of words) {
+      if (text.includes(w)) score += 3;
+      if ((doc.keywords||[]).some(k => k.toLowerCase().includes(w))) score += 2;
+      if (doc.name.toLowerCase().includes(w)) score += 2;
+    }
+    return { doc, score };
+  }).filter(x => x.score > 0).sort((a,b) => b.score - a.score).map(x => x.doc);
+}
+
+function getCatInfo(catId) {
+  return categories.find(c => c.id === catId) || { icon: '📄', name: 'อื่นๆ' };
+}
+
+// ==================== DOWNLOAD ====================
+function downloadDoc(doc) {
+  if (doc.fileData && doc.fileName) {
+    try {
+      const byteString = atob(doc.fileData);
+      const ab = new ArrayBuffer(byteString.length);
+      const ia = new Uint8Array(ab);
+      for (let i = 0; i < byteString.length; i++) {
+        ia[i] = byteString.charCodeAt(i);
+      }
+      const blob = new Blob([ab], { type: doc.fileType || 'application/octet-stream' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = doc.fileName;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      return;
+    } catch(e) {
+      showToast('เกิดข้อผิดพลาดในการดาวน์โหลด', 'error');
+      return;
+    }
+  }
+  const content = 'องค์การนักวิชาชีพในอนาคตแห่งประเทศไทย\nวิทยาลัยการอาชีพบ้านโป่ง\n' +
+    '─'.repeat(30) + '\n\n' +
+    doc.name + '\n' +
+    (doc.formNumber ? 'แบบ ' + doc.formNumber + '\n' : '') +
+    '\nหมวดหมู่: ' + doc.subcategory +
+    '\nรายละเอียด: ' + doc.description +
+    '\n\n' + '─'.repeat(30) +
+    '\nเอกสารนี้จากระบบจัดการเอกสาร อวท.\nวิทยาลัยการอาชีพบ้านโป่ง จ.ราชบุรี';
+  const blob = new Blob([content], { type: 'text/plain;charset=utf-8' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = doc.shortName + '.txt';
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+}
+
+// ==================== FILE SELECT HANDLER ====================
+function handleFileSelect(input) {
+  const area = document.getElementById('uploadArea');
+  const txt = document.getElementById('uploadText');
+  if (!area || !txt) return;
+  if (input.files && input.files[0]) {
+    const file = input.files[0];
+    const sizeKB = (file.size / 1024).toFixed(1);
+    const sizeMB = (file.size / 1024 / 1024).toFixed(2);
+    area.classList.add('attached');
+    txt.innerHTML =
+      '<div class="up-icon" style="color:#16a34a;opacity:1;font-size:28px">✅</div>' +
+      '<p style="color:#16a34a;font-weight:600">แนบไฟล์เรียบร้อยแล้ว!</p>' +
+      '<small style="color:#374151">' + file.name + '</small>' +
+      '<small style="color:#9ca3af">ขนาด: ' + (file.size > 1024*1024 ? sizeMB + ' MB' : sizeKB + ' KB') + '</small>';
+  }
+}
+
+// ==================== AI CHAT ====================
+function aiResponse(msg) {
+  const lower = msg.toLowerCase();
+  if (/^(สวัสดี|หวัดดี|ดี|hello|hi|hey)/.test(lower)) {
+    return { text: 'สวัสดีค่ะ 😊 ดิฉันเป็นผู้ช่วย AI ของระบบเอกสาร อวท. วิทยาลัยการอาชีพบ้านโป่ง\n\nดิฉันช่วยคุณได้ในเรื่อง:\n• 🔍 ค้นหาแบบฟอร์มและเอกสาร\n• 📋 แนะนำเอกสารที่เกี่ยวข้อง\n• 📥 ดาวน์โหลดแบบฟอร์มที่ต้องการ\n\nลองถามดิฉันได้เลยค่ะ!', docs: [] };
+  }
+  if (/ช่วย|ทำอะไรได้|help|วิธีใช้/.test(lower)) {
+    return { text: 'ดิฉันช่วยค้นหาเอกสารและแบบฟอร์มของ อวท. ได้ค่ะ! 📚\n\n**วิธีใช้งาน:**\n1. พิมพ์ชื่อแบบฟอร์ม เช่น "ใบสมัครสมาชิก"\n2. พิมพ์ประเภท เช่น "แบบฟอร์มกิจกรรม"\n3. พิมพ์คำเกี่ยวข้อง เช่น "การประเมิน"\n\n**หมวดหมู่:**\n📜 ระเบียบและแนวปฏิบัติ\n📋 คู่มือประเมิน\n📝 แบบฟอร์มกิจกรรม\n📊 แบบฟอร์มรายงาน/เอกสาร\n👥 แบบฟอร์มสมาชิก\n🎯 แบบฟอร์มโครงการ', docs: [] };
+  }
+  if (/ทั้งหมด|รายการ|ดูทั้งหมด|all/.test(lower)) {
+    return { text: 'มีเอกสารทั้งหมด ' + documents.length + ' รายการค่ะ 📑\nด้านล่างนี้คือตัวอย่างบางส่วน:', docs: documents.slice(0, 6) };
+  }
+  const catMap = [
+    { re: /ระเบียบ|แนวปฏิบัติ|กฎ|หมวด/, cat: 'regulation', label: '📜 ระเบียบและแนวปฏิบัติ' },
+    { re: /ประเมิน|คู่มือ|เกณฑ์|อวท\.\s*[12]/, cat: 'evaluation', label: '📋 คู่มือประเมิน' },
+    { re: /กิจกรรม|หน้าเสาธง|ประชุมวิชาการ|จริยธรรม|บริการชุมชน|นันทนาการ|กีฬา/, cat: 'activity', label: '📝 กิจกรรม' },
+    { re: /รายงาน|ประชุม|สรุป|การเงิน|แข่งขัน|ผลการ/, cat: 'report', label: '📊 รายงาน' },
+    { re: /สมาชิก|สมัคร|ใบสมัคร|ทะเบียน|บัตร|ดีเด่น|เสนอชื่อ|ประวัติ/, cat: 'member', label: '👥 สมาชิก' },
+    { re: /โครงการ|นิเทศ|เสนอ|อนุมัติ|แผน|ปฏิบัติงาน/, cat: 'project', label: '🎯 โครงการ' },
+  ];
+  for (const cm of catMap) {
+    if (cm.re.test(lower)) {
+      let docs = searchDocs(msg);
+      if (docs.length === 0) docs = getDocsByCat(cm.cat);
+      return { text: cm.label + ' — พบ ' + docs.length + ' รายการค่ะ\nเลือกดาวน์โหลดที่ต้องการได้เลย:', docs: docs.slice(0, 8) };
+    }
+  }
+  if (/อวท|องค์การนักวิชาชีพ|คือ|เกี่ยวกับ/.test(lower)) {
+    return { text: '🏫 **องค์การนักวิชาชีพในอนาคตแห่งประเทศไทย (อวท.)**\n\nเป็นองค์การของนักเรียน นักศึกษา สังกัด สอศ. มุ่งพัฒนาทักษะวิชาชีพ คุณธรรม จริยธรรม และความเป็นผู้นำ\n\n**วิทยาลัยการอาชีพบ้านโป่ง** ได้จัดตั้ง อวท. เพื่อส่งเสริมกิจกรรมและพัฒนานักเรียนนักศึกษา\n\nต้องการค้นหาเอกสารไหมคะ?', docs: [] };
+  }
+  const docs = searchDocs(msg);
+  if (docs.length > 0) {
+    return { text: '🔍 พบเอกสาร ' + docs.length + ' รายการ จากคำค้นหา "' + msg + '"\nเลือกดาวน์โหลดได้เลยค่ะ:', docs: docs.slice(0, 8) };
+  }
+  return { text: 'ขอโทษนะคะ ไม่พบเอกสารที่ตรงกับ "' + msg + '" 😅\n\n**ลองค้นหาใหม่ เช่น:**\n• "ใบสมัครสมาชิก"\n• "แบบฟอร์มกิจกรรม"\n• "การประเมิน"\n• "โครงการนิเทศ"\n\nหรือพิมพ์ "ทั้งหมด" เพื่อดูเอกสารทั้งหมด', docs: [] };
+}
+
+// ==================== STATE & RENDER ====================
+let state = {
+  tab: 'chat',
+  messages: [{
+    id: 'welcome', role: 'bot',
+    text: 'สวัสดีค่ะ! 🎓 ยินดีต้อนรับสู่ระบบ AI ผู้ช่วยค้นหาเอกสาร **อวท. วิทยาลัยการอาชีพบ้านโป่ง**\n\nดิฉันช่วยค้นหาและดาวน์โหลดแบบฟอร์มต่างๆ ได้โดยไม่ต้องโหลดทั้งเล่ม! 📄\n\n**ลองถามดิฉันได้เลย เช่น:**\n• "ต้องการใบสมัครสมาชิก"\n• "แบบฟอร์มกิจกรรมหน้าเสาธง"\n• "คู่มือประเมินองค์การ"\n\nหรือกดปุ่มตัวอย่างด้านล่างได้เลยค่ะ! 👇',
+    docs: [], time: new Date()
+  }],
+  typing: false,
+  chatInput: '',
+  browseSearch: '',
+  browseCat: null,
+  manageSearch: '',
+  manageCat: null,
+  showModal: false,
+  editDoc: null,
+  deleteDoc: null,
+  toast: null,
+  toastTimer: null,
+  downloadedIds: new Set(),
+};
+
+function showToast(msg, type) {
+  if (state.toastTimer) clearTimeout(state.toastTimer);
+  state.toast = { msg, type };
+  state.toastTimer = setTimeout(() => { state.toast = null; render(); }, 3500);
+  render();
+}
+
+function formatTime(d) {
+  return d.toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit' });
+}
+
+function formatText(text) {
+  return text.replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>').replace(/\n/g, '<br>');
+}
+
+function sendChat(text) {
+  const msg = text || state.chatInput.trim();
+  if (!msg) return;
+  state.messages.push({ id: 'u-' + Date.now(), role: 'user', text: msg, docs: [], time: new Date() });
+  state.chatInput = '';
+  state.typing = true;
+  render();
+  scrollChat();
+  setTimeout(() => {
+    const res = aiResponse(msg);
+    state.messages.push({ id: 'b-' + Date.now(), role: 'bot', text: res.text, docs: res.docs, time: new Date() });
+    state.typing = false;
+    render();
+    scrollChat();
+  }, 600 + Math.random() * 500);
+}
+
+function scrollChat() {
+  setTimeout(() => {
+    const el = document.getElementById('chat-end');
+    if (el) el.scrollIntoView({ behavior: 'smooth' });
+  }, 50);
+}
+
+function handleDownload(doc, btnId) {
+  downloadDoc(doc);
+  state.downloadedIds.add(btnId);
+  render();
+  setTimeout(() => { state.downloadedIds.delete(btnId); render(); }, 2000);
+}
+
+// SVG icons
+const SVG = {
+  send: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>',
+  search: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>',
+  download: '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>',
+  plus: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>',
+  edit: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>',
+  trash: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>',
+  x: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>',
+  alert: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>',
+  folder: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>',
+  file: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>',
+  settings: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>',
+  chat: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>',
+  book: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>',
+  upload: '<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>',
+  paperclip: '📎',
+};
+
+const quickActions = [
+  {label:'📝 แบบฟอร์มกิจกรรม',q:'แบบฟอร์มกิจกรรม'},
+  {label:'👥 สมัครสมาชิก',q:'ใบสมัครสมาชิก'},
+  {label:'📋 คู่มือประเมิน',q:'คู่มือประเมิน'},
+  {label:'🎯 โครงการนิเทศ',q:'โครงการภายใต้การนิเทศ'},
+  {label:'📜 ระเบียบ อวท.',q:'ระเบียบ อวท'},
+  {label:'📊 แบบฟอร์มรายงาน/เอกสาร',q:'แบบฟอร์มรายงาน/เอกสาร'},
+];
+
+function renderDocCard(doc, prefix) {
+  const cat = getCatInfo(doc.category);
+  const btnId = prefix + doc.id;
+  const done = state.downloadedIds.has(btnId);
+  const hasFile = doc.fileData && doc.fileName;
+  return `<div class="doc-card animate-slide">
+    <div class="doc-card-top"><span class="cat-icon">${cat.icon}</span><span class="subcat">${doc.subcategory}</span>${hasFile ? '<span style="margin-left:auto;font-size:9px;background:#f0fdf4;color:#16a34a;padding:2px 7px;border-radius:6px;font-weight:600">📎 มีไฟล์แนบ</span>' : ''}</div>
+    <h4>${doc.shortName}</h4>
+    <p>${doc.description}</p>
+    ${doc.formNumber ? '<span class="form-num">' + doc.formNumber + '</span>' : ''}
+    <br><button class="dl-btn ${done ? 'done' : ''}" onclick="handleDownload(documents.find(d=>d.id===\'${doc.id}\'),\'${btnId}\')">${SVG.download} ${done ? 'สำเร็จ!' : (hasFile ? 'ดาวน์โหลดไฟล์' : 'ดาวน์โหลด')}</button>
+  </div>`;
+}
+
+// ฟังก์ชันค้นหาแบบกด Enter หรือกดปุ่ม
+function performBrowseSearch() {
+  const input = document.getElementById('browseSearchInput');
+  if (input) {
+    state.browseSearch = input.value;
+    state.browseCat = null;
+    render();
+  }
+}
+
+function performManageSearch() {
+  const input = document.getElementById('manageSearchInput');
+  if (input) {
+    state.manageSearch = input.value;
+    state.manageCat = null;
+    // อัปเดต select ให้เป็นค่าว่าง
+    const catSelect = document.getElementById('manageCatSelect');
+    if (catSelect) catSelect.value = '';
+    render();
+  }
+}
+
+function render() {
+  const app = document.getElementById('app');
+
+  // Toast
+  let toastHtml = '';
+  if (state.toast) {
+    toastHtml = `<div class="toast ${state.toast.type} animate-fade">
+      ${state.toast.type === 'success' ? '✅' : state.toast.type === 'error' ? '❌' : 'ℹ️'} ${state.toast.msg}
+      <button class="toast-close" onclick="state.toast=null;render()">✕</button>
+    </div>`;
+  }
+
+  // Modal (เพิ่มเอกสาร/แก้ไข)
+  let modalHtml = '';
+  if (state.showModal) {
+    const ed = state.editDoc;
+    const existingFile = ed && ed.fileData && ed.fileName;
+    const uploadInitClass = existingFile ? 'attached' : '';
+    const uploadInitContent = existingFile
+      ? `<div class="up-icon" style="color:#16a34a;opacity:1;font-size:28px">✅</div>
+         <p style="color:#16a34a;font-weight:600">มีไฟล์แนบอยู่แล้ว</p>
+         <small style="color:#374151">${ed.fileName}</small>
+         <small style="color:#9ca3af">คลิกเพื่อเปลี่ยนไฟล์ใหม่</small>`
+      : `<div class="up-icon">${SVG.upload}</div><p>คลิกหรือลากไฟล์มาวางที่นี่</p><small>รองรับ PDF, Word, Excel, PowerPoint และไฟล์อื่นๆ</small>`;
+
+    modalHtml = `<div class="modal-overlay animate-fade" onclick="if(event.target===this){state.showModal=false;state.editDoc=null;render()}">
+      <div class="modal">
+        <div class="modal-header">
+          <div class="mh-left">
+            <div class="mh-icon">${ed ? '✏️' : '➕'}</div>
+            <div><h2>${ed ? 'แก้ไขเอกสาร' : 'เพิ่มเอกสาร/แบบฟอร์มใหม่'}</h2><small>กรอกข้อมูลเอกสารที่ต้องการ${ed ? 'แก้ไข' : 'เพิ่ม'}</small></div>
+          </div>
+          <button class="modal-close" onclick="state.showModal=false;state.editDoc=null;render()">${SVG.x}</button>
+        </div>
+        <div class="modal-body">
+          <div class="form-group">
+            <label>📎 แนบไฟล์เอกสาร${ed ? ' (ไม่บังคับ — ถ้าไม่เลือกจะใช้ไฟล์เดิม)' : ' (ถ้ามี)'}</label>
+            <div class="upload-area ${uploadInitClass}" id="uploadArea">
+              <input type="file" id="fileInput" accept=".pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.txt,.zip,.rar" onchange="handleFileSelect(this)">
+              <div class="upload-text-content" id="uploadText">${uploadInitContent}</div>
+            </div>
+          </div>
+          <div class="form-group">
+            <label>ชื่อเอกสาร <span class="req">*</span></label>
+            <input type="text" id="f_name" value="${ed ? ed.name.replace(/"/g,'&quot;') : ''}" placeholder="เช่น แบบฟอร์มใบสมัครสมาชิก อวท." required>
+          </div>
+          <div class="form-group">
+            <label>ชื่อย่อ <span class="req">*</span></label>
+            <input type="text" id="f_short" value="${ed ? ed.shortName.replace(/"/g,'&quot;') : ''}" placeholder="เช่น ใบสมัครสมาชิก" required>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label>หมวดหมู่ <span class="req">*</span></label>
+              <select id="f_cat">
+                ${categories.map(c => `<option value="${c.id}" ${ed && ed.category === c.id ? 'selected' : ''}>${c.icon} ${c.name}</option>`).join('')}
+              </select>
+            </div>
+            <div class="form-group">
+              <label>หมวดหมู่ย่อย</label>
+              <input type="text" id="f_subcat" value="${ed ? ed.subcategory.replace(/"/g,'&quot;') : ''}" placeholder="เช่น สมัครสมาชิก">
+            </div>
+          </div>
+          <div class="form-group">
+            <label>รายละเอียด <span class="req">*</span></label>
+            <textarea id="f_desc" placeholder="อธิบายเกี่ยวกับเอกสาร/แบบฟอร์มนี้..." required>${ed ? ed.description : ''}</textarea>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label>เลขที่แบบฟอร์ม (ถ้ามี)</label>
+              <input type="text" id="f_formnum" value="${ed && ed.formNumber ? ed.formNumber : ''}" placeholder="เช่น อวท.3">
+            </div>
+            <div class="form-group">
+              <label>คำค้นหา (Keywords)</label>
+              <input type="text" id="f_keywords" value="${ed ? (ed.keywords||[]).join(', ') : ''}" placeholder="คั่นด้วย , เช่น สมัคร, สมาชิก">
+              <div class="hint">เพิ่มคำค้นหาเพื่อให้ AI ค้นหาง่ายขึ้น</div>
+            </div>
+          </div>
+          <div class="form-actions">
+            <button type="button" onclick="handleFormSubmit()" class="submit-btn">${ed ? '💾 บันทึกการแก้ไข' : '➕ เพิ่มเอกสาร'}</button>
+            <button type="button" class="cancel-btn" onclick="state.showModal=false;state.editDoc=null;render()">ยกเลิก</button>
+          </div>
+        </div>
+      </div>
+    </div>`;
+  }
+
+  // Confirm delete
+  let confirmHtml = '';
+  if (state.deleteDoc) {
+    const safeShort = (state.deleteDoc.shortName || '').replace(/'/g, "\\'");
+    confirmHtml = `<div class="modal-overlay animate-fade" onclick="if(event.target===this){state.deleteDoc=null;render()}">
+      <div class="confirm-dialog animate-fade">
+        <div class="cd-top">
+          <div class="cd-icon">${SVG.alert}</div>
+          <div><h3>ยืนยันการลบเอกสาร</h3><p>ต้องการลบ "${state.deleteDoc.shortName}" ออกจากระบบหรือไม่?</p></div>
+        </div>
+        <div class="cd-actions">
+          <button class="cd-confirm" onclick="confirmDelete('${state.deleteDoc.id}','${safeShort}')">🗑️ ยืนยันลบ</button>
+          <button class="cd-cancel" onclick="state.deleteDoc=null;render()">ยกเลิก</button>
+        </div>
+      </div>
+    </div>`;
+  }
+
+  // ===== Tab Content =====
+  let tabContent = '';
+
+  if (state.tab === 'chat') {
+    let msgsHtml = state.messages.map(m => {
+      const isUser = m.role === 'user';
+      let docsHtml = '';
+      if (m.docs && m.docs.length > 0) {
+        docsHtml = '<div class="msg-docs">' + m.docs.map(d => renderDocCard(d, 'chat-')).join('') + '</div>';
+      }
+      return `<div class="msg ${isUser ? 'user' : ''} animate-slide">
+        <div class="msg-avatar ${isUser ? 'usr' : 'bot'}">${isUser ? '👤' : '🤖'}</div>
+        <div>
+          <div class="msg-bubble ${isUser ? 'usr' : 'bot'}">${formatText(m.text)}</div>
+          ${docsHtml}
+          <div class="msg-time">${formatTime(m.time)}</div>
+        </div>
+      </div>`;
+    }).join('');
+
+    if (state.typing) {
+      msgsHtml += `<div class="msg animate-slide"><div class="msg-avatar bot">🤖</div><div class="msg-bubble bot"><span class="dot"></span><span class="dot"></span><span class="dot"></span></div></div>`;
+    }
+    msgsHtml += '<div id="chat-end"></div>';
+
+    let quickHtml = '';
+    if (state.messages.length <= 1) {
+      quickHtml = '<div class="quick-actions">' + quickActions.map(a => `<button class="quick-btn" onclick="sendChat(\'${a.q}\')">${a.label}</button>`).join('') + '</div>';
+    }
+
+    const sidebarHtml = `<div class="sidebar">
+      <div class="sidebar-header">${SVG.folder} หมวดหมู่เอกสาร</div>
+      <div style="padding:6px">
+        ${categories.map(c => {
+          const count = getDocsByCat(c.id).length;
+          return `<div class="sidebar-item" onclick="sendChat('${c.name}')">
+            <span class="icon">${c.icon}</span>
+            <span class="label">${c.name}</span>
+            <span class="count">${count}</span>
+          </div>`;
+        }).join('')}
+      </div>
+      <div class="sidebar-tip">
+        <p class="tip-title">💡 เคล็ดลับ</p>
+        <p>พิมพ์คำค้นหาในช่องแชท AI เพื่อค้นหาเอกสารที่ต้องการ ดาวน์โหลดได้ทีละฟอร์มโดยไม่ต้องโหลดทั้งเล่ม!</p>
+      </div>
+    </div>`;
+
+    tabContent = `<div class="chat-layout">
+      ${sidebarHtml}
+      <div class="chat-main">
+        <div class="chat-messages" id="chatMessages">${msgsHtml}</div>
+        ${quickHtml}
+        <div class="chat-input">
+          <input type="text" id="chatInput" value="${state.chatInput.replace(/"/g,'&quot;')}" placeholder="พิมพ์ค้นหาแบบฟอร์มที่ต้องการ..." oninput="state.chatInput=this.value" onkeydown="if(event.key==='Enter'){event.preventDefault();sendChat()}">
+          <button class="send-btn" onclick="sendChat()" ${state.typing ? 'disabled' : ''}>${SVG.send}</button>
+        </div>
+        <div class="chat-hint">AI ช่วยค้นหาเอกสาร อวท. — ดาวน์โหลดเฉพาะฟอร์มที่ต้องการ ไม่ต้องโหลดทั้งเล่ม</div>
+      </div>
+    </div>`;
+
+  } else if (state.tab === 'browse') {
+    let filtered = documents;
+    if (state.browseCat) {
+      filtered = getDocsByCat(state.browseCat);
+    } else if (state.browseSearch) {
+      const s = state.browseSearch.toLowerCase();
+      filtered = documents.filter(d => (d.name + d.description + (d.keywords||[]).join(' ')).toLowerCase().includes(s));
+    }
+
+    let listHtml = '';
+    if (filtered.length === 0) {
+      listHtml = `<div class="empty-state">${SVG.search}<p>ไม่พบเอกสารที่ตรงกับคำค้นหา</p><small>ลองค้นหาด้วยคำอื่น</small></div>`;
+    } else {
+      listHtml = filtered.map(doc => {
+        const cat = getCatInfo(doc.category);
+        const btnId = 'browse-' + doc.id;
+        const done = state.downloadedIds.has(btnId);
+        const hasFile = doc.fileData && doc.fileName;
+        return `<div class="doc-row">
+          <div class="row-icon">${cat.icon}</div>
+          <div class="row-info">
+            <h4>${doc.name}</h4>
+            <div class="row-meta">
+              <span>${doc.subcategory}</span>
+              ${doc.formNumber ? '<span class="form-tag">' + doc.formNumber + '</span>' : ''}
+              ${hasFile ? '<span style="font-size:9px;background:#f0fdf4;color:#16a34a;padding:2px 7px;border-radius:4px;font-weight:600">📎 มีไฟล์แนบ</span>' : ''}
+            </div>
+          </div>
+          <button class="row-dl-btn ${done ? 'done' : ''}" onclick="handleDownload(documents.find(d=>d.id==='${doc.id}'),'${btnId}')">${SVG.download} ${done ? 'สำเร็จ!' : (hasFile ? 'ดาวน์โหลดไฟล์' : 'ดาวน์โหลด')}</button>
+        </div>`;
+      }).join('');
+    }
+
+    const headerLabel = state.browseCat
+      ? categories.find(c=>c.id===state.browseCat)?.name
+      : state.browseSearch ? 'ผลการค้นหา "'+state.browseSearch+'"' : 'เอกสารทั้งหมด';
+
+    // แบบปกติ: ต้องกดปุ่มค้นหาหรือกด Enter ถึงจะค้นหา
+    tabContent = `
+      <div class="search-bar">
+        ${SVG.search}
+        <input type="text" id="browseSearchInput" value="${state.browseSearch.replace(/"/g,'&quot;')}" placeholder="ค้นหาเอกสารและแบบฟอร์ม..." onkeydown="if(event.key==='Enter'){event.preventDefault();performBrowseSearch()}">
+        <button style="position:absolute; right:5px; top:50%; transform:translateY(-50%); background:var(--primary); color:white; border:none; padding:6px 12px; border-radius:8px; cursor:pointer; font-size:12px;" onclick="performBrowseSearch()">ค้นหา</button>
+      </div>
+      <div class="cat-grid">
+        <div class="cat-card ${!state.browseCat && !state.browseSearch ? 'active' : ''}" onclick="state.browseCat=null;state.browseSearch='';document.getElementById('browseSearchInput').value='';render()">
+          <span class="c-icon">📚</span><span class="c-name">ทั้งหมด</span><span class="c-count">${documents.length} รายการ</span>
+        </div>
+        ${categories.map(c => {
+          const cnt = getDocsByCat(c.id).length;
+          return `<div class="cat-card ${state.browseCat===c.id?'active':''}" onclick="state.browseCat=state.browseCat==='${c.id}'?null:'${c.id}';state.browseSearch='';document.getElementById('browseSearchInput').value='';render()">
+            <span class="c-icon">${c.icon}</span><span class="c-name">${c.name}</span><span class="c-count">${cnt} รายการ</span>
+          </div>`;
+        }).join('')}
+      </div>
+      <div class="doc-list">
+        <div class="doc-list-header"><h3>${SVG.file} ${headerLabel} <span>(${filtered.length} รายการ)</span></h3></div>
+        ${listHtml}
+      </div>`;
+
+  } else if (state.tab === 'manage') {
+    let filtered = documents;
+    if (state.manageCat) {
+      filtered = documents.filter(d => d.category === state.manageCat);
+    } else if (state.manageSearch) {
+      const s = state.manageSearch.toLowerCase();
+      filtered = documents.filter(d => (d.name + d.shortName + d.description).toLowerCase().includes(s));
+    }
+
+    let listHtml = '';
+    if (filtered.length === 0) {
+      listHtml = `<div class="empty-state">${SVG.file}<p>ไม่พบเอกสาร</p><small>ลองค้นหาด้วยคำอื่น หรือเพิ่มเอกสารใหม่</small><br><br><button class="add-btn" onclick="state.editDoc=null;state.showModal=true;render()" style="margin:0 auto">${SVG.plus} เพิ่มเอกสารใหม่</button></div>`;
+    } else {
+      listHtml = filtered.map(doc => {
+        const cat = getCatInfo(doc.category);
+        const hasFile = doc.fileData && doc.fileName;
+        const safeId = doc.id.replace(/'/g, "\\'");
+        return `<div class="manage-row">
+          <div class="row-icon">${cat.icon}</div>
+          <div class="row-info">
+            <h4>${doc.name}</h4>
+            <div class="row-meta">
+              <span class="cat-tag">${cat.name}</span>
+              <span>${doc.subcategory}</span>
+              ${doc.formNumber ? '<span class="form-tag">' + doc.formNumber + '</span>' : ''}
+              ${hasFile ? '<span class="has-file">📎 ' + doc.fileName + '</span>' : ''}
+            </div>
+          </div>
+          <div class="row-actions">
+            <button class="act-btn dl" title="ดาวน์โหลด" onclick="downloadDoc(documents.find(d=>d.id==='${safeId}'))">${SVG.download}</button>
+            <button class="act-btn edit" title="แก้ไข" onclick="state.editDoc=documents.find(d=>d.id==='${safeId}');state.showModal=true;render()">${SVG.edit}</button>
+            <button class="act-btn del" title="ลบ" onclick="state.deleteDoc=documents.find(d=>d.id==='${safeId}');render()">${SVG.trash}</button>
+          </div>
+        </div>`;
+      }).join('');
+    }
+
+    // แบบปกติ: ต้องกดปุ่มค้นหาหรือกด Enter ถึงจะค้นหา
+    tabContent = `
+      <div class="manage-header">
+        <div class="mh-inner">
+          <div><h2>⚙️ จัดการเอกสารและแบบฟอร์ม</h2><p>เพิ่ม แก้ไข หรือลบเอกสาร/แบบฟอร์มในระบบ — ทั้งหมด ${documents.length} รายการ</p></div>
+          <button class="add-btn" onclick="state.editDoc=null;state.showModal=true;render()">${SVG.plus} เพิ่มเอกสารใหม่</button>
+        </div>
+      </div>
+      <div class="manage-filters">
+        <div style="display:flex; gap:5px; flex:1;">
+          <input type="text" id="manageSearchInput" value="${state.manageSearch.replace(/"/g,'&quot;')}" placeholder="🔍 ค้นหาเอกสาร..." style="flex:1;" onkeydown="if(event.key==='Enter'){event.preventDefault();performManageSearch()}">
+          <button style="background:var(--primary); color:white; border:none; padding:0 15px; border-radius:12px; cursor:pointer; font-weight:600;" onclick="performManageSearch()">ค้นหา</button>
+        </div>
+        <select id="manageCatSelect" onchange="state.manageCat=this.value||null;state.manageSearch='';document.getElementById('manageSearchInput').value='';render()">
+          <option value="">ทุกหมวดหมู่</option>
+          ${categories.map(c => `<option value="${c.id}" ${state.manageCat===c.id?'selected':''}>${c.icon} ${c.name}</option>`).join('')}
+        </select>
+      </div>
+      <div class="stats-grid">
+        ${categories.map(c => {
+          const cnt = documents.filter(d=>d.category===c.id).length;
+          return `<div class="stat-card ${state.manageCat===c.id?'active':''}" onclick="state.manageCat=state.manageCat==='${c.id}'?null:'${c.id}';state.manageSearch='';document.getElementById('manageSearchInput').value='';document.getElementById('manageCatSelect').value='${state.manageCat===c.id ? '' : c.id}';render()">
+            <div class="s-icon">${c.icon}</div><div class="s-num">${cnt}</div><div class="s-label">${c.name}</div>
+          </div>`;
+        }).join('')}
+      </div>
+      <div class="doc-list">
+        <div class="doc-list-header">
+          <h3>${SVG.file} ${state.manageCat ? categories.find(c=>c.id===state.manageCat)?.name : state.manageSearch ? 'ผลการค้นหา "'+state.manageSearch+'"' : 'เอกสารทั้งหมด'} <span>(${filtered.length} รายการ)</span></h3>
+          <button style="background:none;border:none;color:var(--primary);font-size:12px;font-weight:600;cursor:pointer;display:flex;align-items:center;gap:4px" onclick="state.editDoc=null;state.showModal=true;render()">${SVG.plus} เพิ่มใหม่</button>
+        </div>
+        ${listHtml}
+      </div>
+      <div class="info-box">
+        <h4>✨ วิธีใช้งานระบบจัดการเอกสาร</h4>
+        <div class="info-grid">
+          <div class="info-item"><div class="ii-icon add">➕</div><div><p>เพิ่มเอกสาร</p><small>กดปุ่ม "เพิ่มเอกสารใหม่" กรอกข้อมูล <strong>แนบไฟล์จริง</strong> เช่น PDF, Word, Excel — ระบบจะบันทึกไฟล์ไว้ให้ดาวน์โหลดได้ทันที</small></div></div>
+          <div class="info-item"><div class="ii-icon edit-i">✏️</div><div><p>แก้ไขเอกสาร</p><small>กดปุ่มแก้ไข (ดินสอ) เพื่อเปลี่ยนข้อมูลหรืออัปโหลดไฟล์ใหม่ ถ้าไม่เลือกไฟล์ใหม่จะเก็บไฟล์เดิมไว้</small></div></div>
+          <div class="info-item"><div class="ii-icon del-i">🗑️</div><div><p>ลบเอกสาร</p><small>กดปุ่มลบ (ถังขยะ) ระบบจะถามยืนยันก่อนลบ</small></div></div>
+        </div>
+      </div>`;
+  }
+
+  app.innerHTML = `
+    ${toastHtml}${modalHtml}${confirmHtml}
+    <header>
+      <div class="header-inner">
+        <div class="header-left">
+          <div class="logo">
+            <img src="https://static.wixstatic.com/media/42949e_5cc1163de9b0451f96a4e0704535f1d4~mv2.png/v1/fit/w_2500,h_1330,al_c/42949e_5cc1163de9b0451f96a4e0704535f1d4~mv2.png" alt="โลโก้">
+          </div>
+          <div class="header-title">
+            <h1>อวท. วิทยาลัยการอาชีพบ้านโป่ง</h1>
+            <p>องค์การนักวิชาชีพในอนาคตแห่งประเทศไทย | ระบบจัดการเอกสารอัจฉริยะ</p>
+          </div>
+        </div>
+        <div class="header-badges">
+          <span class="badge">✨ AI Powered</span>
+          <span class="badge">📄 ${documents.length} เอกสาร</span>
+        </div>
+      </div>
+    </header>
+    <div class="tabs">
+      <div class="tabs-inner">
+        <button class="tab-btn ${state.tab==='chat'?'active':''}" onclick="state.tab='chat';render()">${SVG.chat} AI ผู้ช่วย</button>
+        <button class="tab-btn ${state.tab==='browse'?'active':''}" onclick="state.tab='browse';render()">${SVG.book} คลังเอกสาร</button>
+        <button class="tab-btn ${state.tab==='manage'?'active':''}" onclick="state.tab='manage';render()">${SVG.settings} จัดการเอกสาร</button>
+      </div>
+    </div>
+    <div class="content">${tabContent}</div>
+    <footer>© 2567 องค์การนักวิชาชีพในอนาคตแห่งประเทศไทย | วิทยาลัยการอาชีพบ้านโป่ง จ.ราชบุรี</footer>
+  `;
+}
+
+// ==================== FORM SUBMIT ====================
+function handleFormSubmit() {
+  const name = document.getElementById('f_name').value.trim();
+  const shortName = document.getElementById('f_short').value.trim();
+  const category = document.getElementById('f_cat').value;
+  const subcategory = document.getElementById('f_subcat').value.trim() || getCatInfo(category).name;
+  const description = document.getElementById('f_desc').value.trim();
+  const formNumber = document.getElementById('f_formnum').value.trim() || undefined;
+  const keywords = document.getElementById('f_keywords').value
+    .split(',').map(k => k.trim()).filter(k => k.length > 0);
+
+  if (!name || !shortName || !description) {
+    showToast('กรุณากรอกข้อมูลที่จำเป็นให้ครบ', 'error');
+    return;
+  }
+
+  const fileInput = document.getElementById('fileInput');
+  const file = fileInput && fileInput.files && fileInput.files[0];
+
+  const saveData = (fileData, fileName, fileType) => {
+    const data = { name, shortName, category, subcategory, description, keywords, formNumber, fileData, fileName, fileType };
+    if (state.editDoc) {
+      updateDoc(state.editDoc.id, data);
+      showToast('แก้ไขเอกสาร "' + shortName + '" เรียบร้อยแล้ว ✅', 'success');
+    } else {
+      addDoc(data);
+      showToast('เพิ่มเอกสาร "' + shortName + '" เรียบร้อยแล้ว ✅', 'success');
+    }
+    state.showModal = false;
+    state.editDoc = null;
+    render();
+  };
+
+  if (file) {
+    const reader = new FileReader();
+    reader.onload = (ev) => {
+      const base64 = ev.target.result.split(',')[1];
+      saveData(base64, file.name, file.type);
+    };
+    reader.onerror = () => {
+      showToast('ไม่สามารถอ่านไฟล์ได้ กรุณาลองใหม่', 'error');
+    };
+    reader.readAsDataURL(file);
+  } else {
+    const prev = state.editDoc;
+    saveData(prev ? prev.fileData : undefined, prev ? prev.fileName : undefined, prev ? prev.fileType : undefined);
+  }
+}
+
+// ==================== DELETE CONFIRM ====================
+function confirmDelete(id, shortName) {
+  removeDoc(id);
+  showToast('ลบเอกสาร "' + shortName + '" เรียบร้อยแล้ว', 'info');
+  state.deleteDoc = null;
+  render();
+}
+
+// ==================== INIT ====================
+window.showAllDocs = function() {
+  console.log('Documents in storage:', documents);
+  alert('จำนวนเอกสารในระบบ: ' + documents.length + ' รายการ\nดูรายละเอียดได้ที่ Console (กด F12)');
+};
+
+render();
+scrollChat();
+</script>
+</body>
+</html>
